@@ -7,15 +7,17 @@ import Animated, {
   ZoomIn,
 } from "react-native-reanimated";
 import type { CampusEvent } from "../data/events";
+import { memo } from "react";
 
 type EventRowProps = {
   event: CampusEvent;
   saved?: boolean;
-  onPress: () => void;
-  onToggleSaved: () => void;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
 };
 
-export function EventRow({ event, saved, onPress, onToggleSaved }: EventRowProps) {
+// memo: skip the render when every prop is the same as last time.
+export const EventRow = memo(function EventRow({ event, saved, onOpen, onToggleSaved }: EventRowProps) {
   return (
     <Animated.View
       entering={FadeIn}
@@ -29,7 +31,7 @@ export function EventRow({ event, saved, onPress, onToggleSaved }: EventRowProps
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(event.id);
               swipeable.close();
             }}
             style={styles.action}
@@ -39,9 +41,9 @@ export function EventRow({ event, saved, onPress, onToggleSaved }: EventRowProps
         )}
       >
         <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
-          style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+        onPress={() => onOpen(event.id)}
+        onLongPress={() => onToggleSaved(event.id)}
+        style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
         >
           <Text style={styles.title}>{event.title}</Text>
           <Text>
@@ -52,7 +54,7 @@ export function EventRow({ event, saved, onPress, onToggleSaved }: EventRowProps
       </Swipeable>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {
